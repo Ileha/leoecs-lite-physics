@@ -30,7 +30,7 @@ You need to attach a concrete `Checker` to any `GameObject` that emits any Unity
 > All 2D checkers work in the same way.
 
 ## Events
-When Unity Physics event is raised, the `EcsPhysicsEvents` static class creates a new entity-event with a specific component like `OnCollisionEnterEvent` or `OnTriggerStayEvent`.
+When Unity Physics event is raised, the `EcsPhysicsEvents` service creates a new entity-event with a specific component like `OnCollisionEnterEvent` or `OnTriggerStayEvent`.
 
 The event component has various amount on fields based on the event.
 
@@ -57,46 +57,18 @@ public Vector3 moveDirection;
 
 > All 2D events work in the same way.
 
-But before diving into handling all of this stuff, you need to initialize the `EcsPhysicsEvents` in your `Startup` script like this:
+But before diving into handling all of this stuff, bind `EcsPhysicsEvents` in your Zenject installer, after the `EcsWorld` binding:
 
 ```csharp
-sealed class EcsStartup : MonoBehaviour
-{
-    private EcsWorld ecsWorld;
-    private EcsSystems ecsSystems;
-        
-    private void Start()
-    {
-        ecsWorld = new EcsWorld ();
-        ecsSystems = new EcsSystems (ecsWorld);
-        // initialization of emitter.
-        EcsPhysicsEvents.ecsWorld = ecsWorld;
-            
-        ecsSystems
-            // your systems
-            .Add(new TestSystem())
-            .Init();
-    }
+Container
+    .Bind<EcsWorld>()
+    .FromInstance(new EcsWorld())
+    .AsSingle();
 
-    private void FixedUpdate()
-    {
-        ecsSystems?.Run ();
-    }
-
-    private void OnDestroy()
-    {
-        if (ecsSystems != null)
-        {
-            // don't forget to get rid of this reference.
-            EcsPhysicsEvents.ecsWorld = null;
-            ecsSystems.Destroy();
-            ecsSystems = null;
-            ecsWorld.Destroy();
-            ecsWorld = null;
-        }
-    }
-}
+LeoEcsPhysicsInstaller.Install(Container);
 ```
+
+Checkers get `EcsPhysicsEvents` through `[Inject]`, so they work only on objects that Zenject injects (scene objects or prefabs created through the container).
 
 You can get data of event in your systems:
 
@@ -123,11 +95,6 @@ You can `DelHere` some events if you want or you can use `DelHerePhysics()` for 
 ```csharp
 private void Start()
 {
-    ecsWorld = new EcsWorld ();
-    ecsSystems = new EcsSystems (ecsWorld);
-    // initialization of emitter.
-    EcsPhysicsEventsEmitter.ecsWorld = ecsWorld;
-            
     ecsSystems
         // your systems
         .Add(new TestSystem())

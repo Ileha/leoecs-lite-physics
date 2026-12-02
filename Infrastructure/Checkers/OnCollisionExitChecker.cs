@@ -1,12 +1,15 @@
 ﻿using UnityEngine;
+using Zenject;
 
 namespace LeoEcsPhysics
 {
     public class OnCollisionExitChecker : MonoBehaviour
     {
+        [Inject] private readonly EcsPhysicsEvents _events;
+
         private void OnCollisionExit(Collision other)
         {
-            EcsPhysicsEvents.RegisterCollisionExitEvent(gameObject, other.collider, other.relativeVelocity);
+            _events.RegisterCollisionExitEvent(gameObject, other.collider, other.relativeVelocity);
         }
     }
 }

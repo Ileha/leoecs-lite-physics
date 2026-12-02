@@ -1,12 +1,15 @@
 using UnityEngine;
+using Zenject;
 
 namespace LeoEcsPhysics
 {
     public class OnControllerColliderHitChecker : MonoBehaviour
     {
+        [Inject] private readonly EcsPhysicsEvents _events;
+
         private void OnControllerColliderHit(ControllerColliderHit hit)
         {
-            EcsPhysicsEvents.RegisterControllerColliderHitEvent(gameObject, hit.collider, hit.normal, hit.moveDirection);
+            _events.RegisterControllerColliderHitEvent(gameObject, hit.collider, hit.normal, hit.moveDirection);
         }
     }
 }
